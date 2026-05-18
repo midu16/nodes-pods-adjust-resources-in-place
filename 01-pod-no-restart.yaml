@@ -1,0 +1,36 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: resize-demo-no-restart
+  namespace: resize-demo
+  labels:
+    app: resize-demo
+    policy: no-restart
+spec:
+  containers:
+  - name: app
+    image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+    command:
+    - /bin/sh
+    - -c
+    - |
+      echo "Starting container with PID $$"
+      while true; do
+        echo "$(date): Memory available: $(free -h | grep Mem | awk '{print $7}'), CPU cores: $(nproc)"
+        sleep 30
+      done
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    # NotRequired means the container will NOT be restarted when resources change
+    resizePolicy:
+    - resourceName: cpu
+      restartPolicy: NotRequired
+    - resourceName: memory
+      restartPolicy: NotRequired
+  restartPolicy: Always

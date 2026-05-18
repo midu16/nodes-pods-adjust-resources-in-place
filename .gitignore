@@ -1,0 +1,24 @@
+# Claude Code directory
+.claude/
+
+# Markdown files (except README.md)
+*.md
+!README.md
+
+# Kubernetes config
+kubeconfig
+
+# Temporary files
+/tmp/
+*.tmp
+*.log
+
+# macOS
+.DS_Store
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

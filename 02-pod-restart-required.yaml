@@ -1,0 +1,39 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: resize-demo-restart
+  namespace: resize-demo
+  labels:
+    app: resize-demo
+    policy: restart-required
+spec:
+  containers:
+  - name: app
+    image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+    command:
+    - /bin/sh
+    - -c
+    - |
+      echo "Starting container with PID $$"
+      START_TIME=$(date +%s)
+      while true; do
+        CURRENT_TIME=$(date +%s)
+        UPTIME=$((CURRENT_TIME - START_TIME))
+        echo "$(date): Uptime: ${UPTIME}s, Memory: $(free -h | grep Mem | awk '{print $7}'), CPU: $(nproc)"
+        sleep 30
+      done
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    # RestartContainer means the container WILL be restarted when resources change
+    resizePolicy:
+    - resourceName: cpu
+      restartPolicy: RestartContainer
+    - resourceName: memory
+      restartPolicy: RestartContainer
+  restartPolicy: Always

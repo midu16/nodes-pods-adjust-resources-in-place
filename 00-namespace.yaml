@@ -1,0 +1,7 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: resize-demo
+  labels:
+    demo: pod-resize-in-place

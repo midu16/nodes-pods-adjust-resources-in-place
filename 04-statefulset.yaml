@@ -1,0 +1,54 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resize-demo-svc
+  namespace: resize-demo
+spec:
+  clusterIP: None
+  selector:
+    app: resize-demo-sts
+  ports:
+  - port: 8080
+    name: web
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: resize-demo-sts
+  namespace: resize-demo
+spec:
+  serviceName: resize-demo-svc
+  replicas: 2
+  selector:
+    matchLabels:
+      app: resize-demo-sts
+  template:
+    metadata:
+      labels:
+        app: resize-demo-sts
+    spec:
+      containers:
+      - name: app
+        image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Pod: $HOSTNAME started at $(date)"
+          while true; do
+            echo "$(date): $HOSTNAME - CPU: $(nproc), Memory available: $(free -h | grep Mem | awk '{print $7}')"
+            sleep 60
+          done
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+        resizePolicy:
+        - resourceName: cpu
+          restartPolicy: NotRequired
+        - resourceName: memory
+          restartPolicy: NotRequired
